@@ -5,7 +5,9 @@
 
 ## Online Demo
 
-https://chords.yottanami.com
+https://chord-nebula.universalphase.com
+
+(The old address, chords.yottanami.com, redirects there and brings your Auto-mode progress along.)
 
 
 ## Features

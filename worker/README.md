@@ -66,7 +66,7 @@ token does.
    from step 2, `GUMROAD_PRODUCT_URL` to the product's purchase page.
 4. **Update `worker/wrangler.toml`**: set `GUMROAD_PRODUCT_ID` to the
    product ID from step 1, `ALLOWED_ORIGIN` if the site isn't at
-   `chords.yottanami.com`.
+   `chord-nebula.universalphase.com`.
 5. **Set the Worker secret** (never goes in a file, not even
    `wrangler.toml`):
    ```bash

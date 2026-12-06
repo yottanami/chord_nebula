@@ -1278,6 +1278,55 @@ function resetProgress():void {
   }
 }
 
+// The old domain redirects here and carries its
+// saved progress in the fragment as #ramp=<base64url of the stored value>
+// (redirect/redirect.js, ideas#1044), since localStorage stays behind with
+// the old origin.
+const RAMP_FRAGMENT_PREFIX= "#ramp=";
+
+/** The progress a #ramp= fragment carries, or null if it's not a valid one. */
+function decodeRampFragment(hash:string):number|null {
+  if(hash.indexOf(RAMP_FRAGMENT_PREFIX)!== 0) return null;
+  let encoded= hash.slice(RAMP_FRAGMENT_PREFIX.length);
+  if(!/^[A-Za-z0-9_-]+$/.test(encoded)) return null;
+  try {
+    let b64= encoded.replace(/-/g,"+").replace(/_/g,"/");
+    while(b64.length% 4!== 0) b64+= "=";
+    let value= JSON.parse(decodeURIComponent(escape(atob(b64))));
+    // Same shape loadSavedProgress accepts: a whole score, not negative.
+    if(typeof value!== "number"|| !isFinite(value)|| value< 0|| Math.floor(value)!== value) return null;
+    return value;
+  } catch(e){
+    return null;
+  }
+}
+
+/**
+ * On load: takes the progress from a #ramp= fragment when nothing is stored
+ * on this origin yet (what's stored here always wins), then drops the
+ * fragment from the address bar either way, so a reload or a shared link
+ * never imports it again. A malformed fragment changes nothing in storage.
+ */
+function importRampFragment(loc:{hash:string; pathname:string; search:string},
+                            hist:{state:unknown; replaceState(data:unknown, unused:string, url?:string):void},
+                            storage:{getItem(k:string):string|null; setItem(k:string, v:string):void}):void {
+  if(loc.hash.indexOf(RAMP_FRAGMENT_PREFIX)!== 0) return;
+  let progress= decodeRampFragment(loc.hash);
+  try {
+    if(progress!== null&& storage.getItem(AUTO_PROGRESS_STORAGE_KEY)=== null){
+      storage.setItem(AUTO_PROGRESS_STORAGE_KEY, String(progress));
+    }
+  } catch(e){
+    // Storage unavailable: nothing to import into.
+  }
+  try {
+    hist.replaceState(hist.state, "", loc.pathname+ loc.search);
+  } catch(e){
+    // Leaving the fragment is harmless: the import above only fills an
+    // empty slot, so a later load can't overwrite anything with it.
+  }
+}
+
 function generateCircleByLevel():void {
   showNotes= currentStage().showNotes;
   if(selectedLevel===1|| selectedLevel===2){
@@ -1755,6 +1804,14 @@ function showMidiNotice(message:string):void {
 // functions like matchesLevel4/getChordSpecForLevel directly. Nothing at
 // or above this line may execute top-level code that touches document/
 // window/navigator, or the test loader breaks.)
+
+// Before anything reads saved progress (startGame's loadSavedProgress).
+// Reading the `localStorage` global itself throws where storage is blocked.
+try {
+  importRampFragment(location, history, localStorage);
+} catch(e){
+  // No storage: the fragment has nowhere to go.
+}
 
 const menuButtonTargets: {[buttonId:string]:string} = {
   menuStartButton: 'setupScreen',

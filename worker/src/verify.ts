@@ -15,7 +15,7 @@ export interface Env {
   GUMROAD_PRODUCT_ID: string;
   /** Secret. JSON-serialized JWK for an ECDSA P-256 private key. Set via `wrangler secret put PRIVATE_KEY_JWK`. */
   PRIVATE_KEY_JWK: string;
-  /** The single origin allowed to call this Worker, e.g. "https://chords.yottanami.com". */
+  /** The single origin allowed to call this Worker, e.g. "https://chord-nebula.universalphase.com". */
   ALLOWED_ORIGIN: string;
 }
 

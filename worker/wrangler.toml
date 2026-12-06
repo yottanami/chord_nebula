@@ -8,7 +8,7 @@ compatibility_date = "2024-09-23"
 # real product ID once the Gumroad product exists.
 GUMROAD_PRODUCT_ID = "REPLACE_ME"
 # The one origin allowed to call this Worker.
-ALLOWED_ORIGIN = "https://chords.yottanami.com"
+ALLOWED_ORIGIN = "https://chord-nebula.universalphase.com"
 
 # PRIVATE_KEY_JWK is NOT set here -- it's a secret, set via
 # `wrangler secret put PRIVATE_KEY_JWK`. See worker/README.md.
