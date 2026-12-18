@@ -54,9 +54,11 @@ h1, h2, #startButton, #restartButton, #scoreDisplay, .chordCircle {
   font-family: 'Press Start 2P', cursive;
 }
 
+/* The title's soft phosphor glow is the one glow left in the chrome
+   (ideas#1130); the rest of it reads from colour and hairlines. */
 h1, h2 {
   color: var(--accent-bright);
-  text-shadow: 0 0 12px rgba(0, 255, 102, 0.45);
+  text-shadow: 0 0 6px rgba(0, 255, 102, 0.25);
 }
 
 a {
@@ -110,7 +112,11 @@ a:hover {
    suits stacked menu content. */
 .setupContainer, .menuContainer {
   flex-direction: column;
-  width: min(92vw, 560px);
+  /* Border-box and 100% of the screen's padded width: at 92vw plus their
+     own padding, panels ran 20px off the right edge of a 375px phone
+     (ideas#1130). */
+  box-sizing: border-box;
+  width: min(100%, 628px);   /* 560px of content plus its padding, as before */
   margin: 80px auto 40px;
   text-align: center;
   font-family: var(--font-body);
@@ -118,7 +124,7 @@ a:hover {
 }
 
 .setupContainer {
-  width: min(92vw, 620px);
+  width: min(100%, 688px);   /* 620px of content plus its padding */
 }
 
 .screenNav {
@@ -139,8 +145,9 @@ a:hover {
 }
 
 /* --- Buttons ------------------------------------------------------
-   Terminal-style: dark fill, green rule, green text, glow on hover --
-   a filled green slab fought the HUD art for attention. */
+   Terminal-style: dark fill, green rule, green text -- a filled green
+   slab fought the HUD art for attention.  Hover is a colour step, not a
+   glow or a lift, and keyboard focus gets a real outline (ideas#1130). */
 .menuItem, #startButton, #restartButton, #unlockButton, #mc-embedded-subscribe {
   padding: 14px 28px;
   font-size: 13px;
@@ -151,9 +158,7 @@ a:hover {
   border: 2px solid rgba(0, 255, 102, 0.55);
   border-radius: 8px;
   letter-spacing: 0.04em;
-  text-shadow: 0 0 8px rgba(0, 255, 102, 0.45);
-  box-shadow: 0 0 10px rgba(0, 255, 102, 0.15), inset 0 0 14px rgba(0, 255, 102, 0.07);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .menuItem:hover, .menuItem:focus-visible,
@@ -161,16 +166,16 @@ a:hover {
 #restartButton:hover, #restartButton:focus-visible,
 #unlockButton:hover, #unlockButton:focus-visible,
 #mc-embedded-subscribe:hover, #mc-embedded-subscribe:focus-visible {
-  transform: translateY(-2px);
   color: #eaffe9;
   border-color: var(--accent);
-  box-shadow: 0 0 22px rgba(0, 255, 102, 0.45), inset 0 0 20px rgba(0, 255, 102, 0.15);
-  outline: none;
+  background: rgba(0, 48, 24, 0.95);
 }
 
-.menuItem:active, #startButton:active, #restartButton:active,
-#unlockButton:active, #mc-embedded-subscribe:active {
-  transform: translateY(0);
+.menuItem:focus-visible, #startButton:focus-visible, #restartButton:focus-visible,
+#unlockButton:focus-visible, #mc-embedded-subscribe:focus-visible,
+.linkButton:focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 3px;
 }
 
 /* Start is disabled when the browser has no Web MIDI to offer (see
@@ -178,16 +183,16 @@ a:hover {
 #startButton:disabled, #startButton:disabled:hover {
   cursor: not-allowed;
   opacity: 0.45;
-  transform: none;
   border-color: rgba(0, 255, 102, 0.25);
-  box-shadow: none;
+  background: linear-gradient(180deg, rgba(0, 40, 20, 0.85), rgba(0, 18, 10, 0.9));
+  color: var(--accent-soft);
 }
 
 /* Both sit inline next to a text input, so they take a compact size
    rather than the full arcade-button padding above. */
 #unlockButton, #mc-embedded-subscribe {
   padding: 9px 16px;
-  font-size: 10px;
+  font-size: 12px;
   vertical-align: middle;
 }
 
@@ -202,13 +207,11 @@ a:hover {
   margin-top: 24px;
   background: rgba(0, 255, 102, 0.05);
   border-color: rgba(0, 255, 102, 0.28);
-  box-shadow: none;
   opacity: 0.85;
 }
 
 .menuItem.backButton:hover, .menuItem.backButton:focus-visible {
   opacity: 1;
-  box-shadow: 0 0 16px rgba(0, 255, 102, 0.3);
 }
 
 #mc_embed_shell {
@@ -255,9 +258,17 @@ h1 {
 
 #midiSelect:focus, #keySelect:focus, #genreSelect:focus, #scaleSelect:focus,
 #levelSelect:focus, #licenseKeyInput:focus, #mce-EMAIL:focus {
-  outline: none;
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 2px;
   border-color: var(--accent);
-  box-shadow: 0 0 10px rgba(0, 255, 102, 0.35);
+}
+
+/* Controls never wider than their panel: the level names are long, and on
+   a phone the panel is now the screen's width (ideas#1130). */
+.setupContainer .formRow label,
+.setupContainer select, .setupContainer input[type="text"], .mc-field-group input {
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 #levelSelect optgroup {
@@ -286,7 +297,7 @@ h1 {
   box-sizing: border-box;
   border: 2px solid rgba(0, 255, 102, 0.35);
   border-radius: 8px;
-  box-shadow: 0 0 26px rgba(0, 255, 102, 0.12), inset 0 0 80px rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.55);
   transition: box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
@@ -358,10 +369,10 @@ h1 {
 }
 
 /* The longest string the orb ever holds: five notes with accidentals on
-   level 5 ("D#-G-A#-D-F"). Allowed to wrap rather than shrink further,
-   since below ~10px this pixel font stops being legible at all. */
+   level 5 ("D#-G-A#-D-F"). Allowed to wrap rather than shrink further:
+   11px is the smallest text anywhere (ideas#1130). */
 .chordCircle .ccNotes {
-  font-size: 10px;
+  font-size: 11px;
   opacity: 0.92;
   max-width: 100%;
   overflow-wrap: break-word;
@@ -386,6 +397,35 @@ h1 {
 @keyframes matchPop {
   0% { transform: scale(0.6); opacity: 1; }
   100% { transform: scale(1.5); opacity: 0; }
+}
+
+/* --- matrix-panel.css, adjusted (ideas#1130) -----------------------
+   The delivered component stays as it is; these win over it.  No glow on
+   the frame (depth is its border and grid), labels in sentence case at a
+   readable size, values at 600, and no endless scanline sweep on the HUD,
+   which isn't live state. */
+.matrix-panel {
+  box-shadow: inset 0 0 18px rgba(0, 255, 102, 0.06);
+  text-shadow: none;
+}
+
+.matrix-panel::before {
+  box-shadow: none;
+}
+
+.matrix-panel__label {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.matrix-panel__value {
+  font-weight: 600;
+}
+
+.matrix-panel.is-active > .scanline {
+  animation: none;
+  opacity: 0;
 }
 
 /* --- HUD ----------------------------------------------------------- */
@@ -472,7 +512,7 @@ h1 {
   }
 
   .chordCircle .ccFunction {
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .chordCircle .ccLabel {
@@ -490,7 +530,4 @@ h1 {
     transition: none;
   }
 
-  .menuItem:hover, #startButton:hover, #restartButton:hover {
-    transform: none;
-  }
 }
