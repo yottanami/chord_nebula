@@ -263,6 +263,14 @@ h1 {
   border-color: var(--accent);
 }
 
+/* Controls never wider than their panel: the level names are long, and on
+   a phone the panel is now the screen's width (ideas#1130). */
+.setupContainer .formRow label,
+.setupContainer select, .setupContainer input[type="text"], .mc-field-group input {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
 #levelSelect optgroup {
   font-style: normal;
   color: var(--accent-bright);
